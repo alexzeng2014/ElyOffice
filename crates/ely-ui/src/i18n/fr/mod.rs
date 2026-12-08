@@ -1,6 +1,7 @@
 //! French for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const FR: [&[(&str, &str)]; 35] = [
+pub(super) const FR: [&[(&str, &str)]; 36] = [
     base::FR,
+    bank::FR,
     office::FR,
     doc::FR,
     refs::FR,

@@ -47,6 +47,10 @@ pub(super) enum Input {
     Copy {
         cut: bool,
     },
+    /// The selection's text alone.
+    CopyPlain,
+    /// The selection's picture alone.
+    CopyImage,
     Paste,
     /// The clipboard's plain text, in the caret's format.
     PasteText,
@@ -103,6 +107,8 @@ impl Input {
             Input::Mouse(_) => "mouse",
             Input::Text { .. } => "text",
             Input::Copy { .. } => "copy",
+            Input::CopyPlain => "copy text",
+            Input::CopyImage => "copy picture",
             Input::Paste | Input::PasteText | Input::PasteOnly(_) => "paste",
             Input::Complete { .. } => "complete",
             Input::Theme(_) => "theme",
@@ -123,6 +129,8 @@ impl Input {
             Input::Mouse(_)
             | Input::Turn { .. }
             | Input::Copy { cut: false }
+            | Input::CopyPlain
+            | Input::CopyImage
             | Input::Visible(..)
             | Input::Scrolled(..)
             | Input::Part(_)
@@ -290,6 +298,14 @@ fn apply(worker: &mut Worker, doc: &Doc, input: Input) -> io::Result<Option<Back
             let copied = clip::copy_out(worker, doc, cut, |clip| {
                 clipboard::write(clip).map_err(io::Error::other)
             });
+            return copied.map(|copied| copied.map(|_| Back::Copied));
+        }
+        Input::CopyPlain => {
+            let copied = clip::copy_plain_out(worker, doc);
+            return copied.map(|copied| copied.map(|_| Back::Copied));
+        }
+        Input::CopyImage => {
+            let copied = clip::copy_image_out(worker, doc);
             return copied.map(|copied| copied.map(|_| Back::Copied));
         }
         Input::Run { commands, at } => {
@@ -528,6 +544,16 @@ impl LokView {
     /// Copies the selection out, or cuts it.
     pub fn copy(&mut self, cut: bool) {
         self.send(Input::Copy { cut });
+    }
+
+    /// Copies the selection's text alone.
+    pub fn copy_plain(&mut self) {
+        self.send(Input::CopyPlain);
+    }
+
+    /// Copies the selection's picture alone.
+    pub fn copy_image(&mut self) {
+        self.send(Input::CopyImage);
     }
 
     /// Pastes the system clipboard.

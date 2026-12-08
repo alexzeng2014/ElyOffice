@@ -1,6 +1,7 @@
 //! Vietnamese for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const VI: [&[(&str, &str)]; 35] = [
+pub(super) const VI: [&[(&str, &str)]; 36] = [
     base::VI,
+    bank::VI,
     office::VI,
     doc::VI,
     refs::VI,

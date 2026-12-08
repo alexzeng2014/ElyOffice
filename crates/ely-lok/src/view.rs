@@ -95,6 +95,8 @@ pub struct LokView {
     /// The farthest point a jump needed; Calc grows to it.
     reach: (i32, i32),
     pages: Vec<Rect>,
+    /// Pages scrolling may visit, zero-based; None is all.
+    page_window: Option<std::ops::Range<usize>>,
     focus: FocusHandle,
     lane: lane::Lane,
     sent: u64,
@@ -257,6 +259,7 @@ impl LokView {
             sheet: None,
             reach: (0, 0),
             pages,
+            page_window: None,
             focus: cx.focus_handle().tab_stop(true),
             lane,
             sent: 0,

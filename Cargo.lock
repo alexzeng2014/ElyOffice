@@ -2009,6 +2009,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "ely-bank"
+version = "0.1.20"
+dependencies = [
+ "ely-gpui-component",
+ "ely-lok",
+ "ely-pdf-engine",
+ "ely-platform",
+ "ely-ui",
+ "gpui-pre",
+ "image",
+ "jiff",
+ "log",
+ "quick-xml",
+ "rfd",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "uuid",
+ "zip",
+]
+
+[[package]]
 name = "ely-calendar"
 version = "0.2.0"
 source = "git+https://github.com/ELY-Open-Source/Ely-GPUI-Components?rev=a1de65bd82d12376ab25300c77c4ea781b12a608#a1de65bd82d12376ab25300c77c4ea781b12a608"

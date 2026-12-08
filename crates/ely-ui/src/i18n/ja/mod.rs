@@ -1,6 +1,7 @@
 //! Japanese for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const JA: [&[(&str, &str)]; 35] = [
+pub(super) const JA: [&[(&str, &str)]; 36] = [
     base::JA,
+    bank::JA,
     office::JA,
     doc::JA,
     refs::JA,

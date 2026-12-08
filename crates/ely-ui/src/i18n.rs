@@ -1,6 +1,7 @@
 use ely_gpui_component::i18n::I18n;
 
 mod analysis;
+mod bank;
 mod calc;
 mod data;
 mod de;
@@ -261,8 +262,9 @@ pub fn install_as(locale: &'static str, cx: &mut App) {
 /// Keys and messages of one language.
 type Catalog = Vec<(&'static str, &'static str)>;
 
-const EN_MODULES: [&[(&str, &str)]; 35] = [
+const EN_MODULES: [&[(&str, &str)]; 36] = [
     EN,
+    bank::EN,
     office::EN,
     doc::EN,
     refs::EN,
@@ -299,8 +301,9 @@ const EN_MODULES: [&[(&str, &str)]; 35] = [
     settings::EN,
 ];
 
-const ZH_MODULES: [&[(&str, &str)]; 35] = [
+const ZH_MODULES: [&[(&str, &str)]; 36] = [
     ZH_CN,
+    bank::ZH_CN,
     office::ZH_CN,
     doc::ZH_CN,
     refs::ZH_CN,

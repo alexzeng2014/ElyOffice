@@ -43,7 +43,8 @@ actions!(
         OpenElyMail,
         OpenElyTree,
         OpenElyMark,
-        OpenElyAgent
+        OpenElyAgent,
+        OpenElyBank
     ]
 );
 
@@ -99,6 +100,7 @@ pub fn switch_to(app: AppId) -> Box<dyn Action> {
         AppId::Tree => Box::new(OpenElyTree),
         AppId::Mark => Box::new(OpenElyMark),
         AppId::Agent => Box::new(OpenElyAgent),
+        AppId::Bank => Box::new(OpenElyBank),
     }
 }
 

@@ -26,7 +26,7 @@ fn packaging_table_lists_the_apps_in_prd_order() {
             Pdf => "MIT AND AGPL-3.0-or-later",
             Tree => "MIT AND GPL-2.0-only",
             Mark => "MIT AND AGPL-3.0-or-later AND GPL-2.0-only",
-            Mail | Agent => "MIT",
+            Mail | Agent | Bank => "MIT",
         };
         assert_eq!(row[4], license, "{}", app.slug());
         assert!(!row[5].is_empty(), "{} has no summary", app.slug());

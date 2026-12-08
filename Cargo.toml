@@ -48,6 +48,7 @@ stringprep = "0.1"
 tempfile = "3"
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 url = "2"
+uuid = { version = "1", features = ["v4"] }
 unicase = "2.10"
 # Pinned: the mail tunnel uses its unversioned connector API.
 ureq = { version = "=3.4.2", features = ["socks-proxy"] }

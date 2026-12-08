@@ -1,6 +1,7 @@
 //! Spanish for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const ES: [&[(&str, &str)]; 35] = [
+pub(super) const ES: [&[(&str, &str)]; 36] = [
     base::ES,
+    bank::ES,
     office::ES,
     doc::ES,
     refs::ES,

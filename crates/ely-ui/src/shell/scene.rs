@@ -20,7 +20,7 @@ use super::Root;
 
 /// The scene while it shows.
 pub(super) struct Scene {
-    icon: Arc<Image>,
+    icon: Option<Arc<Image>>,
     leaving: bool,
 }
 
@@ -28,7 +28,8 @@ impl Scene {
     /// The scene, once, for the start's window.
     pub(super) fn new(app: AppId) -> Option<Self> {
         WANTED.swap(false, Ordering::Relaxed).then(|| Self {
-            icon: Arc::new(Image::from_bytes(ImageFormat::Png, icon(app).to_vec())),
+            icon: icon(app)
+                .map(|bytes| Arc::new(Image::from_bytes(ImageFormat::Png, bytes.to_vec()))),
             leaving: false,
         })
     }
@@ -42,16 +43,17 @@ pub(crate) fn want() {
     WANTED.store(true, Ordering::Relaxed);
 }
 
-fn icon(app: AppId) -> &'static [u8] {
+fn icon(app: AppId) -> Option<&'static [u8]> {
     match app {
-        AppId::Doc => include_bytes!("../../../../assets/icons/ely-doc.png"),
-        AppId::Table => include_bytes!("../../../../assets/icons/ely-table.png"),
-        AppId::Show => include_bytes!("../../../../assets/icons/ely-show.png"),
-        AppId::Pdf => include_bytes!("../../../../assets/icons/ely-pdf.png"),
-        AppId::Mail => include_bytes!("../../../../assets/icons/ely-mail.png"),
-        AppId::Tree => include_bytes!("../../../../assets/icons/ely-tree.png"),
-        AppId::Mark => include_bytes!("../../../../assets/icons/ely-mark.png"),
-        AppId::Agent => include_bytes!("../../../../assets/icons/ely-agent.png"),
+        AppId::Doc => Some(include_bytes!("../../../../assets/icons/ely-doc.png")),
+        AppId::Table => Some(include_bytes!("../../../../assets/icons/ely-table.png")),
+        AppId::Show => Some(include_bytes!("../../../../assets/icons/ely-show.png")),
+        AppId::Pdf => Some(include_bytes!("../../../../assets/icons/ely-pdf.png")),
+        AppId::Mail => Some(include_bytes!("../../../../assets/icons/ely-mail.png")),
+        AppId::Tree => Some(include_bytes!("../../../../assets/icons/ely-tree.png")),
+        AppId::Mark => Some(include_bytes!("../../../../assets/icons/ely-mark.png")),
+        AppId::Agent => Some(include_bytes!("../../../../assets/icons/ely-agent.png")),
+        AppId::Bank => None,
     }
 }
 
@@ -84,15 +86,21 @@ pub(super) fn draw(
     let rest = Duration::from_millis(scene::ENTER.saturating_sub(since));
     // Where the entrance is at `t` of what remains.
     let at = move |t: f32| scene::enter(since + (rest.as_millis() as f32 * t) as u64, false);
-    let mark = img(scene.icon.clone()).size(px(scene::ICON));
-    let mark = match entering {
-        true => mark
-            .with_animation("scene-icon", Animation::new(rest), move |mark, t| {
-                let (opacity, scale) = at(t);
-                mark.size(px(scene::ICON * scale)).opacity(opacity)
-            })
-            .into_any_element(),
-        false => mark.into_any_element(),
+    let mark = scene.icon.clone().map(|icon| {
+        let mark = img(icon).size(px(scene::ICON));
+        match entering {
+            true => mark
+                .with_animation("scene-icon", Animation::new(rest), move |mark, t| {
+                    let (opacity, scale) = at(t);
+                    mark.size(px(scene::ICON * scale)).opacity(opacity)
+                })
+                .into_any_element(),
+            false => mark.into_any_element(),
+        }
+    });
+    let mark = match mark {
+        Some(mark) => mark,
+        None => div().size(px(scene::ICON)).into_any_element(),
     };
     let name = div()
         .text_size(px(scene::NAME))

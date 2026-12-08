@@ -15,8 +15,8 @@ use gpui::{
 
 use super::Shell;
 use crate::commands::{
-    self, Export, New, Open, OpenElyAgent, OpenElyDoc, OpenElyMail, OpenElyMark, OpenElyPdf,
-    OpenElyShow, OpenElyTable, OpenElyTree, Print, Save, SaveAs, ToggleCommandPalette,
+    self, Export, New, Open, OpenElyAgent, OpenElyBank, OpenElyDoc, OpenElyMail, OpenElyMark,
+    OpenElyPdf, OpenElyShow, OpenElyTable, OpenElyTree, Print, Save, SaveAs, ToggleCommandPalette,
 };
 
 /// The shared root: shell, file commands, command palette.
@@ -385,6 +385,7 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenElyTree, _, cx| this.switch(AppId::Tree, cx)))
             .on_action(cx.listener(|this, _: &OpenElyMark, _, cx| this.switch(AppId::Mark, cx)))
             .on_action(cx.listener(|this, _: &OpenElyAgent, _, cx| this.switch(AppId::Agent, cx)))
+            .on_action(cx.listener(|this, _: &OpenElyBank, _, cx| this.switch(AppId::Bank, cx)))
             .on_action(cx.listener(|this, _: &ToggleCommandPalette, window, cx| {
                 if this.palette {
                     window.on_next_frame(|window, cx| {

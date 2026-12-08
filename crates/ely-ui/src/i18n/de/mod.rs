@@ -1,6 +1,7 @@
 //! German for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const DE: [&[(&str, &str)]; 35] = [
+pub(super) const DE: [&[(&str, &str)]; 36] = [
     base::DE,
+    bank::DE,
     office::DE,
     doc::DE,
     refs::DE,

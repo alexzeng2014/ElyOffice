@@ -51,7 +51,9 @@ fn log_part(log: PathBuf) -> io::Result<Option<Part>> {
 fn crashing(app: AppId) -> Vec<String> {
     let mut names = vec![app.slug().to_string()];
     match app {
-        AppId::Doc | AppId::Table | AppId::Show => names.push("ely-lok-worker".into()),
+        AppId::Doc | AppId::Table | AppId::Show | AppId::Bank => {
+            names.push("ely-lok-worker".into())
+        }
         AppId::Pdf => names.push("ely-pdf-worker".into()),
         _ => {}
     }

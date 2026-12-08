@@ -1,4 +1,4 @@
-/// The eight apps, in PRD order.
+/// The apps, in PRD order; the bank is outside the PRD.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AppId {
     Doc,
@@ -9,10 +9,11 @@ pub enum AppId {
     Tree,
     Mark,
     Agent,
+    Bank,
 }
 
 impl AppId {
-    pub const ALL: [AppId; 8] = [
+    pub const ALL: [AppId; 9] = [
         AppId::Doc,
         AppId::Table,
         AppId::Show,
@@ -21,6 +22,7 @@ impl AppId {
         AppId::Tree,
         AppId::Mark,
         AppId::Agent,
+        AppId::Bank,
     ];
     /// The apps on the shared kernel, with idle engines.
     pub const DOCUMENTS: [AppId; 3] = [AppId::Doc, AppId::Table, AppId::Show];
@@ -40,6 +42,7 @@ impl AppId {
             AppId::Tree => "ElyTree",
             AppId::Mark => "ElyMark",
             AppId::Agent => "ElyAgent",
+            AppId::Bank => "ElyBank",
         }
     }
 
@@ -53,6 +56,7 @@ impl AppId {
             AppId::Tree => "ely-tree",
             AppId::Mark => "ely-mark",
             AppId::Agent => "ely-agent",
+            AppId::Bank => "ely-bank",
         }
     }
 }
@@ -61,7 +65,7 @@ impl AppId {
 mod tests {
     use super::AppId::{self, *};
 
-    const IN_PRD_ORDER: [AppId; 8] = AppId::ALL;
+    const IN_PRD_ORDER: [AppId; 9] = AppId::ALL;
 
     #[test]
     fn bundle_ids_match_the_packaging() {
@@ -78,7 +82,7 @@ mod tests {
             names,
             [
                 "ElyDoc", "ElyTable", "ElyShow", "ElyPDF", "ElyMail", "ElyTree", "ElyMark",
-                "ElyAgent"
+                "ElyAgent", "ElyBank"
             ]
         );
     }
@@ -96,7 +100,8 @@ mod tests {
                 "ely-mail",
                 "ely-tree",
                 "ely-mark",
-                "ely-agent"
+                "ely-agent",
+                "ely-bank"
             ]
         );
     }

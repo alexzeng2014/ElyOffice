@@ -1,6 +1,7 @@
 //! Korean for every app.
 
 mod analysis;
+mod bank;
 mod base;
 mod calc;
 mod data;
@@ -36,8 +37,9 @@ mod tree;
 mod tree_ops;
 mod tree_places;
 
-pub(super) const KO: [&[(&str, &str)]; 35] = [
+pub(super) const KO: [&[(&str, &str)]; 36] = [
     base::KO,
+    bank::KO,
     office::KO,
     doc::KO,
     refs::KO,

@@ -10,7 +10,12 @@ use crate::ipc::{self, Pack, Unpack};
 /// `.uno:Paste` arguments, as `doc_paste` sets them.
 const PASTE_ARGS: &str = r#"{"AnchorType":{"type":"unsigned short","value":"1"},"IgnoreComments":{"type":"boolean","value":"true"},"SkipDetection":{"type":"boolean","value":"true"}}"#;
 /// The clipboard flavors Ely moves (LOK-06).
-const CLIP_MIMES: [&str; 3] = ["text/html", "text/plain;charset=utf-8", "image/png"];
+const CLIP_MIMES: [&str; 4] = [
+    "text/html",
+    "text/plain;charset=utf-8",
+    "image/png",
+    "text/rtf",
+];
 
 /// A failed request as its error text.
 pub(super) fn invalid(what: &str) -> io::Error {

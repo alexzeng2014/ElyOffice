@@ -20,6 +20,7 @@ mod split;
 mod text;
 mod theme;
 mod timing;
+mod window;
 mod zoom;
 use gpui::{App, Bounds, Entity, point, size};
 

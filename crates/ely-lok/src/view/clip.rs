@@ -130,6 +130,36 @@ pub(super) fn paste_copied(worker: &mut Worker, doc: &Doc, id: &str) -> io::Resu
     worker.run(doc, id, &[])
 }
 
+/// Copies the selection's text alone.
+pub(super) fn copy_plain_out(worker: &mut Worker, doc: &Doc) -> io::Result<Option<String>> {
+    let flavors = worker.copy(doc)?;
+    let Some(text) = flavors
+        .iter()
+        .find(|(mime, _)| mime == "text/plain;charset=utf-8")
+        .map(|(_, data)| String::from_utf8_lossy(data).into_owned())
+    else {
+        return Ok(None);
+    };
+    clipboard::write(&Clip::Text(text.clone()))
+        .map_err(|error| io::Error::other(format!("{error:#}")))?;
+    Ok(Some(text))
+}
+
+/// Copies the selection's picture alone.
+pub(super) fn copy_image_out(worker: &mut Worker, doc: &Doc) -> io::Result<Option<Vec<u8>>> {
+    let flavors = worker.copy(doc)?;
+    let Some(png) = flavors
+        .iter()
+        .find(|(mime, _)| mime == "image/png")
+        .map(|(_, data)| data.clone())
+    else {
+        return Ok(None);
+    };
+    clipboard::write(&Clip::Png(png.clone()))
+        .map_err(|error| io::Error::other(format!("{error:#}")))?;
+    Ok(Some(png))
+}
+
 /// Pastes the system clipboard.
 pub(super) fn paste(worker: &mut Worker, doc: &Doc) -> io::Result<()> {
     let Some(clip) = clipboard::read().map_err(|error| io::Error::other(format!("{error:#}")))?

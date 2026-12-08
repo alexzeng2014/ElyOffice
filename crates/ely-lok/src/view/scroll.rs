@@ -1,6 +1,6 @@
 //! Scrolling the page view (LOK-04).
 
-use std::rc::Rc;
+use std::{ops::Range, rc::Rc};
 
 use ely_gpui_component::layout::{ScrollModel, ScrollPlace, ScrollSource, Scrollbar};
 use gpui::{
@@ -29,6 +29,9 @@ impl LokView {
         let ((fx, fy), (lx, ly)) = (self.frozen_tiles(), self.lead());
         self.scroll.0 = self.scroll.0.clamp(0, (extent.0 - vw + fx - lx).max(0));
         self.scroll.1 = self.scroll.1.clamp(0, (extent.1 - vh + fy - ly).max(0));
+        if let Some((top, bottom)) = self.page_span() {
+            self.scroll.1 = self.scroll.1.clamp(top, (bottom - vh).max(top));
+        }
         if let Some(split) = self.split.as_mut() {
             split.first = (
                 split.first.0.clamp(0, (extent.0 - fx).max(0)),
@@ -36,6 +39,31 @@ impl LokView {
             );
         }
         self.let_go_of_pick();
+    }
+
+    /// The pages scrolling may visit, zero-based.
+    pub fn page_window(&self) -> Option<Range<usize>> {
+        self.page_window.clone()
+    }
+
+    /// Limits scrolling to `window`; None is the whole document.
+    pub fn set_page_window(&mut self, window: Option<Range<usize>>, cx: &mut Context<Self>) {
+        let window = window
+            .map(|range| range.start.min(self.pages.len())..range.end.min(self.pages.len()))
+            .filter(|range| range.start < range.end);
+        if self.page_window != window {
+            self.page_window = window;
+            self.clamp_scroll();
+            cx.notify();
+        }
+    }
+
+    /// The window's top and bottom in twips.
+    fn page_span(&self) -> Option<(i32, i32)> {
+        if self.sheet.is_some() {
+            return None;
+        }
+        window_span(&self.pages, self.page_window.as_ref()?)
     }
 
     /// Scrolls the wheel in twips, clamped to the document (LOK-04).
@@ -531,6 +559,16 @@ fn comfortable(start: i32, len: i32, scroll: i32, view: i32) -> i32 {
     }
 }
 
+/// The top and bottom of the pages at `window`, in twips.
+fn window_span(pages: &[Rect], window: &Range<usize>) -> Option<(i32, i32)> {
+    if window.start >= window.end {
+        return None;
+    }
+    let first = pages.get(window.start)?;
+    let last = pages.get(window.end.checked_sub(1)?)?;
+    Some((first.1, last.1 + last.3))
+}
+
 /// The scroll nearest `scroll` that shows `start..start + len`.
 pub(super) fn least(start: i32, len: i32, scroll: i32, view: i32) -> i32 {
     // A span wider than the view keeps covering it.
@@ -540,7 +578,7 @@ pub(super) fn least(start: i32, len: i32, scroll: i32, view: i32) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::comfortable;
+    use super::{comfortable, window_span};
 
     #[test]
     fn a_match_near_an_edge_is_centred() {
@@ -556,5 +594,15 @@ mod tests {
         for start in [1_200, 1_500, 1_780] {
             assert_eq!(comfortable(start, 20, 1_000, 1_000), 1_000);
         }
+    }
+
+    #[test]
+    fn a_page_window_spans_its_first_and_last_pages() {
+        let pages = [(0, 0, 100, 200), (0, 200, 100, 300), (0, 500, 100, 250)];
+        assert_eq!(window_span(&pages, &(0..3)), Some((0, 750)));
+        assert_eq!(window_span(&pages, &(1..3)), Some((200, 750)));
+        assert_eq!(window_span(&pages, &(2..2)), None);
+        assert_eq!(window_span(&pages, &(1..4)), None);
+        assert_eq!(window_span(&[], &(0..1)), None);
     }
 }
